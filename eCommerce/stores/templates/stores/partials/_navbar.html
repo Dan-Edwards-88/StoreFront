@@ -1,0 +1,74 @@
+{% load static %}
+<!--
+  Global navbar.
+  Behaviors:
+    - When a store context exists, brand links to that store; otherwise links home.
+    - Shows logo (store or fallback) and optionally store name (toggle in theme).
+    - Authenticated user controls (cart, vendor/admin links, logout) vs guest links.
+  Variable 't' holds theme for conditional display of store name.
+-->
+{% with t=store.theme %}
+  <nav class="navbar navbar-expand-lg theme-navbar">
+    <div class="container">
+      {% if store %}
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="{% url 'stores:store_front' store.slug %}">
+          {% if store.logo %}
+            <img src="{{ store.logo.url }}"
+                 alt="{{ store.name }} logo"
+                 class="brand-logo"
+                 height="35">
+            {% if t.show_name_in_navbar %}<span class="fw-semibold d-none d-sm-inline">{{ store.name }}</span>{% endif %}
+          {% else %}
+            <img src="{% static 'stores/img/storefront-logo.svg' %}"
+                 alt="StoreFront"
+                 class="brand-logo"
+                 height="35">
+            <span class="fw-semibold d-none d-sm-inline">{{ store.name }}</span>
+          {% endif %}
+        </a>
+      {% else %}
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="{% url 'stores:home' %}">
+          <img src="{% static 'stores/img/storefront-logo.svg' %}"
+               alt="StoreFront"
+               class="brand-logo"
+               height="35">
+        </a>
+      {% endif %}
+      <button class="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div id="mainNav" class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+          {% if user.is_authenticated %}
+            <li class="nav-item me-2 small">Hi, {{ user.get_username }}</li>
+            {% if store and cart_count %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'stores:view_cart' store.slug %}">
+                  <i class="bi bi-bag"></i> Cart <span class="badge text-bg-primary align-middle">{{ cart_count }}</span>
+                </a>
+              </li>
+            {% endif %}
+            {% if user.is_authenticated and not store and not user.vendor_profile %}
+              <a class="btn btn-primary btn-sm"
+                 href="{% url 'stores:vendor_register' %}">Become a Vendor</a>
+            {% endif %}
+            <a class="btn btn-primary btn-sm" href="{% url 'stores:logout' %}">Logout</a>
+            {% if user.vendor_profile %}
+              <a class="btn btn-success btn-sm" href="{% url 'stores:vendor_admin' %}">Store Admin</a>
+            {% endif %}
+          {% else %}
+            <a class="btn btn-primary btn-sm"
+               href="{% url 'stores:login' %}?next={{ request.path }}">Sign in</a>
+            <a class="btn btn-success btn-sm"
+               href="{% url 'stores:register' %}?next={{ request.path }}">Register</a>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+{% endwith %}

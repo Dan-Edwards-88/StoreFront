@@ -1,0 +1,63 @@
+{% extends "stores/base.html" %}
+{# Vendor flow: create/store onboarding form #}
+{% load static %}
+{% block title %}
+    Create a store
+{% endblock title %}
+{% block content %}
+    <h1 class="h4 mb-4">Create a new store</h1>
+    <form method="post" enctype="multipart/form-data" class="card shadow-sm">
+        {% csrf_token %}
+        <div class="card-body">
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="form-floating">
+                        {{ form.name }}
+                        <label class="form-label">Name</label>
+                        {% for e in form.name.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-floating">
+                        {{ form.opening_date }}
+                        <label class="form-label">Open from</label>
+                        {% for e in form.opening_date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="form-text">{{ form.fields.opening_date.help_text }}</div>
+                </div>
+                <div class="col-md-2 d-flex align-items-center justify-content-center">
+                    <div class="form-check form-switch mt-2">
+                        {{ form.is_active }}
+                        <label class="form-check-label ms-1">Active</label>
+                    </div>
+                    {% for e in form.is_active.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <div class="form-floating">
+                        {{ form.description }}
+                        <label class="form-label">Description (optional)</label>
+                        {% for e in form.description.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Logo</label>
+                    {{ form.logo }}
+                    {% for e in form.logo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    <div class="form-text">
+                        Image (max {{ MAX_LOGO_MB }}MB). Saved as <code>/media/&lt;slug&gt;/logo.ext</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-end">
+            <a href="{% url 'stores:vendor_admin' %}"
+               class="btn btn-outline-secondary me-auto d-none d-md-inline">Cancel</a>
+            <button class="btn btn-primary">Create store</button>
+        </div>
+    </form>
+{% endblock content %}
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'stores/js/admin.js' %}"></script>
+{% endblock extra_js %}

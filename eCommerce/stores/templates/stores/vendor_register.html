@@ -1,0 +1,115 @@
+{% extends "stores/base.html" %}
+{# Combined flow: register (if needed) + vendor profile + optional first store creation #}
+{% block title %}
+  Become a Vendor
+{% endblock title %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-transparent">
+          <h1 class="h4 mb-0">Become a Vendor</h1>
+        </div>
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if not user.is_authenticated %}
+              <h6 class="text-uppercase text-muted">Your account</h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    {{ form.username }}
+                    <label class="form-label">Username</label>
+                  </div>
+                  {% for e in form.username.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    {{ form.email }}
+                    <label class="form-label">Email</label>
+                  </div>
+                  {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    {{ form.password1 }}
+                    <label class="form-label">Password</label>
+                  </div>
+                  {% for e in form.password1.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    {{ form.password2 }}
+                    <label class="form-label">Confirm password</label>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+            <h6 class="text-uppercase text-muted">Vendor details</h6>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="form-floating">
+                  {{ form.vendor_name }}
+                  <label class="form-label">Vendor name</label>
+                </div>
+                {% for e in form.vendor_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  {{ form.contact_email }}
+                  <label class="form-label">Vendor contact email</label>
+                </div>
+                {% for e in form.contact_email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating">
+                  {{ form.phone_number }}
+                  <label class="form-label">Phone (optional)</label>
+                </div>
+                {% for e in form.phone_number.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+              </div>
+            </div>
+            <h6 class="text-uppercase text-muted">Create your first store</h6>
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input"
+                     type="checkbox"
+                     id="createStore"
+                     name="create_store"
+                     {% if form.create_store.value %}checked{% endif %}>
+              {{ form.create_store }}
+              <label class="form-check-label" for="createStore">Create my first store now</label>
+            </div>
+            <div id="storeFields" class="row g-3 mb-4">
+              <div class="col-md-8">
+                <div class="form-floating">
+                  {{ form.store_name }}
+                  <label class="form-label">Store name</label>
+                </div>
+                {% for e in form.store_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+                <div class="form-text">
+                  Store URL will be <code>/&lt;storename&gt;</code>. Reserved words are blocked.
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'stores:home' %}" class="btn btn-outline-secondary">Cancel</a>
+              <button class="btn btn-primary" type="submit">Create vendor account</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}
+{% block extra_js %}
+  <script>
+      const toggle = document.getElementById('createStore');
+      const fields = document.getElementById('storeFields');
+
+      function sync() {
+          fields.style.display = toggle.checked ? '' : 'none';
+      }
+      toggle?.addEventListener('change', sync);
+      sync();
+  </script>
+{% endblock extra_js %}

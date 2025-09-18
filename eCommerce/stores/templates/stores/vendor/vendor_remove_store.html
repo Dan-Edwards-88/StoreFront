@@ -1,0 +1,65 @@
+{% extends "stores/base.html" %}
+{# Destructive action confirmation: permanent store deletion guard #}
+{% load static %}
+{% block title %}
+    Delete {{ store.name }}
+{% endblock title %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Delete store</strong>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">
+                        You are about to permanently delete
+                        <strong>{{ store.name }}</strong>
+                        <span class="text-muted">({{ store.slug }})</span>.
+                    </p>
+                    <div class="alert alert-warning">
+                        <strong>This action cannot be undone.</strong> Deleting the store will:
+                        <ul class="mb-0 mt-2">
+                            <li>Remove the store and its settings</li>
+                            <li>Delete all products and associated images</li>
+                            <li>Disable public access to this store URL</li>
+                        </ul>
+                    </div>
+                    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+                    <form method="post"
+                          action="{% url 'stores:vendor_remove_store' store.slug %}"
+                          data-store-name="{{ store.name|escapejs }}">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label">
+                                Type <strong>{{ store.name }}</strong> to confirm
+                            </label>
+                            {{ form.confirm_name }}
+                        </div>
+                        <div class="form-check mb-3">
+                            {{ form.ack }}
+                            <label class="form-check-label" for="acknowledge">
+                                I understand this will permanently delete the store and its data.
+                            </label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'stores:vendor_store_admin' store.slug %}"
+                               class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-danger ms-auto" id="deleteBtn" disabled>
+                                <i class="bi bi-trash"></i> Permanently delete store
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="small text-muted mt-3">
+                Not sure? You can <a href="{% url 'stores:vendor_store_admin' store.slug %}">deactivate the store</a> instead to hide it without deleting data.
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'stores/js/admin.js' %}"></script>
+{% endblock extra_js %}

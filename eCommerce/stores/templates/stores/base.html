@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<!--
+  Base layout template.
+  Provides:
+    - <head> with Bootstrap, icons, app stylesheet.
+    - Optional inline theme CSS injected when a store context is present.
+    - Navbar + messages includes.
+    - Content block + optional extra_js block.
+  Extend this in all other templates.
+-->
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description"
+          content="StoreFront is your one-stop shop for quality products and great deals." />
+    <meta name="keywords" content="store, shop, ecommerce, products, deals" />
+    <link rel="icon"
+          type="image/x-icon"
+          href="{% static 'stores/img/favicon.svg' %}" />
+    <title>
+      {% block title %}
+        StoreFront
+      {% endblock title %}
+    </title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+    <!-- App CSS -->
+    <link rel="stylesheet" href="{% static 'stores/css/styles.css' %}" />
+    {% load theme_tags %}
+    {% if store %}
+      {# Inject store-specific CSS variables + overrides generated server-side #}
+      {% render_theme_css store as theme_css %}
+      {{ theme_css|safe }}
+    {% endif %}
+  </head>
+  <body class="d-flex flex-column min-vh-100 {% block body_class %}{% endblock body_class %}">
+    {# Global navigation bar (store-aware) #}
+    {% include "stores/partials/_navbar.html" %}
+    <main class="py-4 flex-grow-1">
+      <div class="container">
+        {# Flash / feedback messages #}
+        {% include "stores/partials/_messages.html" %}
+        {# Per-page body content #}
+        {% block content %}
+        {% endblock content %}
+      </div>
+    </main>
+    <footer class="border-top py-4 mt-auto">
+      <div class="container text-muted small d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <div>
+          <a href={% url 'stores:home' %} class="link-secondary">© StoreFront</a>
+        </div>
+        <div class="d-flex gap-3">
+          <a href="#" class="link-secondary">Privacy</a>
+          <a href="#" class="link-secondary">Terms</a>
+        </div>
+      </div>
+    </footer>
+    {% block extra_js %}
+      {# Default JS bundle (override block to append) #}
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% endblock extra_js %}
+  </body>
+</html>

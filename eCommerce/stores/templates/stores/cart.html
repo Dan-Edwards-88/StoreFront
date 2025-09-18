@@ -1,0 +1,78 @@
+{% extends "stores/base.html" %}
+{# Cart page: shows line items for current store, inline quantity update, removal, proceed to checkout #}
+{% block title %}
+  Your Cart - {{ store.name }}
+{% endblock title %}
+{% block content %}
+  <h1 class="h3 mb-4">Your Cart - {{ store.name }}</h1>
+  {% if rows %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th class="text-center" style="width: 120px">Qty</th>
+            <th class="text-end" style="width: 160px">Unit</th>
+            <th class="text-end" style="width: 160px">Line Total</th>
+            <th class="text-end" style="width: 120px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ row.product.name }}</div>
+                <div class="text-muted small">SKU: {{ row.product.sku }} - {{ row.product.store.name }}</div>
+              </td>
+              <td class="text-center">
+                <form class="d-inline-flex justify-content-center"
+                      method="post"
+                      action="{% url 'stores:set_qty' slug=store.slug sku=row.product.sku %}">
+                  {% csrf_token %}
+                  <input type="number"
+                         name="qty"
+                         min="0"
+                         value="{{ row.qty }}"
+                         class="form-control form-control-sm qty-input"
+                         style="width: 80px" />
+                  <button class="btn btn-outline-secondary btn-sm ms-2"
+                          type="submit"
+                          title="Update">
+                    <i class="bi bi-arrow-repeat"></i>
+                  </button>
+                </form>
+              </td>
+              <td class="text-end">${{ row.product.price }}</td>
+              <td class="text-end fw-semibold">${{ row.line_total }}</td>
+              <td class="text-end">
+                <a class="btn btn-outline-danger btn-sm"
+                   href="{% url 'stores:remove_from_cart' slug=store.slug sku=row.product.sku %}">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3" class="text-end">Subtotal</th>
+            <th class="text-end h6">${{ subtotal }}</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <a href="{% url 'stores:store_front' store.slug %}"
+         class="btn btn-outline-secondary">
+        <i class="bi bi-chevron-left"></i> Continue shopping
+      </a>
+      <a href="{% url 'stores:checkout' store.slug %}"
+         class="btn btn-primary btn-lg">Checkout</a>
+    </div>
+  {% else %}
+    <div class="alert alert-info">Your cart is empty.</div>
+    <a href="{% url 'stores:store_front' store.slug %}"
+       class="btn btn-primary">Return to Store</a>
+  {% endif %}
+{% endblock content %}

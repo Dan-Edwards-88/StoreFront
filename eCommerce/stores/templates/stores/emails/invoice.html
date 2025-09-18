@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- HTML invoice email: styled summary of order line items + totals -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="description" content="Invoice for Order #{{ order.id }}" />
+        <meta name="keywords" content="invoice, order, receipt" />
+        <title>Invoice #{{ order.id }}</title>
+    </head>
+    <body style="font-family: Arial, Helvetica, sans-serif;
+                 color:#222;
+                 line-height:1.4;
+                 margin:0;
+                 padding:0">
+        <div style="max-width:640px; margin:0 auto; padding:16px;">
+            <h2 style="margin:0 0 8px;">Thank you for your purchase, {{ user.username }}!</h2>
+            <p style="margin:0 0 16px;">
+                Order ID: <strong>#{{ order.id }}</strong>
+                <br>
+                Placed At: {{ placed_at|date:"Y-m-d H:i" }}
+            </p>
+            <!-- Flexbox table wrapper (emails: avoid real table for some clients, using flex rows) -->
+            <div style="display:flex;
+                        flex-direction:column;
+                        width:100%;
+                        border:1px solid #ddd;
+                        border-radius:4px;
+                        overflow:hidden;
+                        margin-bottom:18px">
+                <!-- Header Row -->
+                <div style="display:flex; background:#f5f5f5; font-weight:bold;">
+                    <div style="flex:3; padding:8px; border-right:1px solid #ddd;">Product</div>
+                    <div style="flex:2; padding:8px; border-right:1px solid #ddd;">SKU</div>
+                    <div style="flex:1;
+                                padding:8px;
+                                text-align:right;
+                                border-right:1px solid #ddd">Qty</div>
+                    <div style="flex:1;
+                                padding:8px;
+                                text-align:right;
+                                border-right:1px solid #ddd">Unit</div>
+                    <div style="flex:1; padding:8px; text-align:right;">Line</div>
+                </div>
+                {% for item in items %}
+                    <div style="display:flex; border-top:1px solid #eee; background:#fff;">
+                        <div style="flex:3; padding:6px 8px; border-right:1px solid #f2f2f2;">{{ item.name }}</div>
+                        <div style="flex:2; padding:6px 8px; border-right:1px solid #f2f2f2;">{{ item.sku }}</div>
+                        <div style="flex:1;
+                                    padding:6px 8px;
+                                    text-align:right;
+                                    border-right:1px solid #f2f2f2">{{ item.qty }}</div>
+                        <div style="flex:1;
+                                    padding:6px 8px;
+                                    text-align:right;
+                                    border-right:1px solid #f2f2f2">{{ item.unit_price }}</div>
+                        <div style="flex:1; padding:6px 8px; text-align:right;">{{ item.line_total }}</div>
+                    </div>
+                {% endfor %}
+                <!-- Summary Rows -->
+                <div style="display:flex; border-top:1px solid #ddd; background:#fafafa;">
+                    <div style="flex:7; padding:6px 8px; text-align:right; font-weight:bold;">Subtotal</div>
+                    <div style="flex:1; padding:6px 8px; text-align:right;">{{ subtotal }}</div>
+                </div>
+                <div style="display:flex; border-top:1px solid #eee; background:#fafafa;">
+                    <div style="flex:7; padding:6px 8px; text-align:right; font-weight:bold;">Tax</div>
+                    <div style="flex:1; padding:6px 8px; text-align:right;">{{ tax }}</div>
+                </div>
+                <div style="display:flex; border-top:1px solid #ddd; background:#f0f0f0;">
+                    <div style="flex:7; padding:8px; text-align:right; font-weight:bold;">Total</div>
+                    <div style="flex:1; padding:8px; text-align:right; font-weight:bold;">{{ total }}</div>
+                </div>
+            </div>
+            <p style="margin:0 0 12px;">If you have any questions, just reply to this email.</p>
+            <p style="font-size:12px; color:#666; margin:0;">© {{ placed_at|date:"Y" }} StoreFront</p>
+        </div>
+    </body>
+</html>

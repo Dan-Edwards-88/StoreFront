@@ -1,0 +1,19 @@
+# Plain text invoice email: fallback for clients without HTML rendering
+
+Hi {{ user.username }},
+
+Thank you for your purchase!
+
+Invoice #{{ order.id }}
+Placed: {{ placed_at|date:"Y-m-d H:i" }}
+
+Items:
+{% for item in items %}- {{ item.name }} (SKU: {{ item.sku }}) x {{ item.qty }} @ {{ item.unit_price }} = {{ item.line_total }}
+{% endfor %}
+Subtotal: {{ subtotal }}
+Tax: {{ tax }}
+Total: {{ total }}
+
+If you have any questions, reply to this email.
+
+StoreFront

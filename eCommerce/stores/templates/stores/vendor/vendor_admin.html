@@ -1,0 +1,561 @@
+{% extends "stores/base.html" %}
+{# Vendor admin dashboard: tabbed interface for managing store settings, theme, products, and orders #}
+{% load static %}
+{% block title %}
+    {{ store.name }} - Admin
+{% endblock title %}
+{% block content %}
+    <div class="d-flex align-items-center mb-3">
+        <h1 class="h4 m-0">{{ store.name }} - Admin</h1>
+        <div class="ms-auto">
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="store_status">
+                <input type="hidden"
+                       name="active"
+                       value="{% if store.is_active %}0{% else %}1{% endif %}">
+                <button class="btn btn-sm btn-warning">
+                    {% if store.is_active %}
+                        Deactivate Store
+                    {% else %}
+                        Activate Store
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="container my-4" data-admin-root>
+        <ul class="nav nav-pills settings-tabs mb-3"
+            id="adminTabs"
+            role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#pane-general"
+                        type="button">General</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#pane-theme"
+                        type="button">Theme</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#pane-products"
+                        type="button">Products</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#pane-orders"
+                        type="button">Orders</button>
+            </li>
+        </ul>
+        <div class="tab-content">
+            {# ---------- General ---------- #}
+            <div class="tab-pane fade" id="pane-general">
+                <form method="post" enctype="multipart/form-data" class="card shadow-sm">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="store">
+                    <div class="card-header bg-white d-flex align-items-center">
+                        <strong>Store settings</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ store_form.name }}
+                                    <label class="form-label">Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ store_form.opening_date }}
+                                    <label class="form-label">Opening date</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    {{ store_form.description }}
+                                    <label class="form-label">Description</label>
+                                </div>
+                            </div>
+                            <div class="section-head">
+                                <h6 class="mb-0">Store Logo & Banner</h6>
+                            </div>
+                            <div class="col-md-5">
+                                <div id="logoDrop" class="dropzone">
+                                    <div class="dz-hint">Drop store logo here or click to choose. Max 2MB.</div>
+                                    {{ store_form.logo }}
+                                </div>
+                                <div class="asset-header as-logo mt-2"
+                                     style="--nav-bg: {{ theme_form.nav_bg.value|default:'#ffffff' }};
+                                            --nav-text: {{ theme_form.nav_text.value|default:'#111827' }}">
+                                    <div id="logoPreviews"
+                                         class="dz-previews as-header"
+                                         {% if store.logo %}data-existing-url="{{ store.logo.url }}"{% endif %}></div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            {{ store_form.banner_title }}
+                                            <label class="form-label">Banner title</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            {{ store_form.banner_subtitle }}
+                                            <label class="form-label">Banner subtitle</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div id="bannerDrop" class="dropzone">
+                                            <div class="dz-hint">Drop banner image here or click to choose</div>
+                                            {{ store_form.banner_image }}
+                                        </div>
+                                        <div class="form-text">Shown at top of your store page. JPG/PNG/WebP.</div>
+                                        <div id="bannerPreviews"
+                                             class="dz-previews as-header"
+                                             {% if store.banner_image %}data-existing-url="{{ store.banner_image.url }}"{% endif %}>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-end">
+                        <button class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+            {# ---------- THEME ---------- #}
+            <div class="tab-pane fade show active" id="pane-theme">
+                <div class="row g-3">
+                    <div class="col-lg-7 col-xl-8">
+                        <form method="post"
+                              enctype="multipart/form-data"
+                              class="card shadow-sm"
+                              data-product-form>
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="theme">
+                            <div class="card-header bg-white">
+                                <strong>Theme</strong>
+                                <div class="small text-muted">Pick a preset then tweak colors, fonts, corner radius, and width.</div>
+                            </div>
+                            <div class="card-body theme-form">
+                                <div class="form-section">
+                                    <div class="section-head">
+                                        <h6>Preset</h6>
+                                    </div>
+                                    <div class="form-floating">
+                                        {{ theme_form.preset }}
+                                        <label for="preset">Pick a starting point; tweak anything after.</label>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <div class="section-head d-flex align-items-center">
+                                        <h6 class="mb-0">Navbar</h6>
+                                        {% if store.logo %}
+                                        <div class="form-check form-switch ms-auto mt-1">
+                                            {{ theme_form.show_name_in_navbar }}
+                                            <label class="help" for="{{ theme_form.show_name_in_navbar.id_for_label }}">Show store name in navbar</label>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Background</label>
+                                            {{ theme_form.nav_bg }}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Text</label>
+                                            {{ theme_form.nav_text }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <div class="section-head">
+                                        <h6>Colors</h6>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Background</label>
+                                            {{ theme_form.color_bg }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Surface</label>
+                                            {{ theme_form.color_surface }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Text</label>
+                                            {{ theme_form.color_text }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Muted</label>
+                                            {{ theme_form.color_muted }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Primary</label>
+                                            {{ theme_form.color_primary }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Secondary</label>
+                                            {{ theme_form.color_secondary }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <div class="section-head">
+                                        <h6>Typography & layout</h6>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                {{ theme_form.font_body }}
+                                                <label for="font_body">Body font</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-floating">
+                                                {{ theme_form.font_heading }}
+                                                <label for="fontHeading">Heading font</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                {{ theme_form.radius }}
+                                                <label for="radius">Radius</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                {{ theme_form.shadow }}
+                                                <label for="shadow">Shadow</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-floating">
+                                                {{ theme_form.container }}
+                                                <label for="container">Max width</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-section">
+                                    <div class="section-head">
+                                        <h6>Custom Style (Advanced)</h6>
+                                    </div>
+                                    <div class="form-floating">
+                                        {{ theme_form.custom_css }}
+                                        <label for="customCss">Custom CSS</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white d-flex justify-content-end">
+                                <button class="btn btn-primary">Save theme</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-5 col-xl-4">
+                        <div class="preview-sticky">
+                            <div id="themePreview" class="theme-preview">
+                                <nav class="navbar navbar-expand-md preview-brand w-100 p-3"
+                                     id="previewHeader">
+                                    <!-- Brand -->
+                                    <a class="navbar-brand fw-semibold" href="#">{{ store.name }}</a>
+                                    <!-- Toggler -->
+                                    <button class="navbar-toggler"
+                                            type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#previewNav"
+                                            aria-controls="previewNav"
+                                            aria-expanded="false"
+                                            aria-label="Toggle navigation">
+                                        <span class="navbar-toggler-icon"></span>
+                                    </button>
+                                    <!-- Collapsible content -->
+                                    <div class="collapse navbar-collapse" id="previewNav">
+                                        <ul class="navbar-nav ms-auto align-items-center gap-2">
+                                            <li class="nav-item">
+                                                <a href="#" class="btn btn-sm btn-primary" id="previewCta">Shop now</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </nav>
+                                <div class="theme-preview-body">
+                                    <div class="preview-product p-3">
+                                        <div class="preview-thumb rounded mb-3 d-flex align-items-center justify-content-center text-muted">Product image</div>
+                                        <div class="fw-semibold" id="previewTitle">{{ theme_form.initial.banner_title|default:"Sample product" }}</div>
+                                        <div class="preview-price mt-1">$49.00</div>
+                                        <div class="small text-muted mt-1">Live preview updates from your theme.</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="small text-muted mt-2">Changes preview instantly. Don't forget to save.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {# ---------- Products ---------- #}
+            <div class="tab-pane fade" id="pane-products">
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <form method="post" enctype="multipart/form-data" class="card shadow-sm">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="product_save">
+                            <input type="hidden" name="delete_image_ids" value="">
+                            {% if editing_product %}<input type="hidden" name="product_id" value="{{ editing_product.id }}">{% endif %}
+                            <div class="card-header bg-white d-flex align-items-center">
+                                <strong>
+                                    {% if editing_product %}
+                                        Edit product
+                                    {% else %}
+                                        Add product
+                                    {% endif %}
+                                </strong>
+                                {% if editing_product %}
+                                    <a href="{% url 'stores:vendor_store_admin' store.slug %}?tab=products"
+                                       class="ms-auto small text-decoration-none">Cancel edit</a>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    {% if product_form.errors %}
+                                        <div class="col-12">
+                                            <div class="alert alert-danger mb-0">
+                                                {% for field in product_form %}
+                                                    {% for error in field.errors %}
+                                                        <div><strong>{{ field.label }}:</strong> {{ error }}</div>
+                                                    {% endfor %}
+                                                {% endfor %}
+                                                {% for error in product_form.non_field_errors %}
+                                                    <div>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            {{ product_form.name }}
+                                            <label class="form-label">Name</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            {{ product_form.sku }}
+                                            <label class="form-label">SKU</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            {{ product_form.price }}
+                                            <label for="{{ product_form.price.id_for_label }}">Price</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            {{ product_form.stock }}
+                                            <label for="{{ product_form.stock.id_for_label }}">Stock</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 d-flex align-items-end">
+                                        <div class="form-check form-switch">
+                                            {{ product_form.is_active }}
+                                            <label class="form-check-label ms-2"
+                                                   for="{{ product_form.is_active.id_for_label }}">Active</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-floating">
+                                            {{ product_form.description }}
+                                            <label for="{{ product_form.description.id_for_label }}">Description</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label mb-0">Images</label>
+                                        <div class="mb-3">
+                                            {{ product_form.images }}
+                                            <div class="form-text">You can upload multiple images; the first becomes primary if none exists.</div>
+                                        </div>
+                                        {% if editing_product and editing_product.images.all %}
+                                            <div class="product-gallery manage" data-product-gallery>
+                                                <div class="pg-stage mb-3 position-relative">
+                                                    {% for img in editing_product.images.all %}
+                                                        <div class="pg-wrap"
+                                                             data-image-wrapper
+                                                             data-existing="1"
+                                                             data-image-id="{{ img.id }}">
+                                                            <input type="radio"
+                                                                   name="primary_image"
+                                                                   id="pg-{{ img.id }}"
+                                                                   value="{{ img.id }}"
+                                                                   {% if img.is_primary or forloop.first %}checked{% endif %}
+                                                                   data-initial-primary="{% if img.is_primary %}1{% else %}0{% endif %}">
+                                                            <label for="pg-{{ img.id }}"
+                                                                   class="pg-item{% if img.is_primary %} is-current-primary{% endif %}"
+                                                                   data-initial-primary="{% if img.is_primary %}1{% else %}0{% endif %}">
+                                                                <img src="{{ img.image.url }}"
+                                                                     alt="{{ img.alt|default:editing_product.name }}"
+                                                                     class="pg-img rounded w-100 h-100">
+                                                                {% if img.is_primary %}
+                                                                    <span class="primary-indicator pg-badge badge bg-primary position-absolute start-0 top-0 m-2">Primary</span>
+                                                                {% endif %}
+                                                                <button type="submit"
+                                                                        class="pg-delete-btn"
+                                                                        formnovalidate
+                                                                        onclick="return confirm('Delete this image?');"
+                                                                        formaction="{% url 'stores:vendor_product_image_delete' slug=store.slug pk=editing_product.pk image_id=img.id %}"
+                                                                        aria-label="Delete image">×</button>
+                                                            </label>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="pg-thumbs d-flex gap-2 flex-wrap">
+                                                    {% for img in editing_product.images.all %}
+                                                        <label class="pg-thumb" for="pg-{{ img.id }}">
+                                                            <img src="{{ img.image.url }}"
+                                                                 alt="{{ img.alt|default:editing_product.name }}"
+                                                                 class="img-thumbnail">
+                                                        </label>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        {% elif editing_product %}
+                                            <div class="small text-muted">No images yet.</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white d-flex justify-content-end">
+                                <button class="btn btn-primary">
+                                    {% if editing_product %}
+                                        Save changes
+                                    {% else %}
+                                        Create
+                                    {% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white d-flex align-items-center">
+                                <strong>Products</strong>
+                                <span class="ms-auto small text-muted">{{ products|length }} total</span>
+                            </div>
+                            <div class="list-group list-group-flush">
+                                {% for p in products %}
+                                    <div class="list-group-item d-flex align-items-center gap-3">
+                                        <div class="flex-fill">
+                                            <div class="d-flex justify-content-between">
+                                                <div class="fw-semibold text-truncate">{{ p.name }}</div>
+                                                <div class="text-muted small">Stock: {{ p.stock }}</div>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <div class="text-muted small text-truncate">SKU: {{ p.sku }}</div>
+                                                <div class="text-muted small">${{ p.price }}</div>
+                                            </div>
+                                        </div>
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="section" value="product_toggle">
+                                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                                            <button class="btn btn-sm {% if not p.is_active %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                                                {% if not p.is_active %}
+                                                    Activate
+                                                {% else %}
+                                                    Deactivate
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                        <a href="{% url 'stores:vendor_store_admin' store.slug %}?tab=products&edit={{ p.id }}"
+                                           class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Delete this product?')">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="section" value="product_delete">
+                                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                {% empty %}
+                                    <div class="list-group-item text-muted">No products yet.</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {# ---------- Orders ---------- #}
+            <div class="tab-pane fade" id="pane-orders">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex align-items-center">
+                        <strong>Orders</strong>
+                        <span class="ms-auto small text-muted">{{ orders|length }} total</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Placed</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th style="width:1%"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for o in orders %}
+                                    <tr>
+                                        <td class="fw-semibold">#{{ o.id }}</td>
+                                        <td>{{ o.placed_at|date:"M j, Y H:i" }}</td>
+                                        <td>{{ o.user.get_username }}</td>
+                                        <td class="small">
+                                            {% for it in o.items.all %}
+                                                {% if it.product.store_id == store.id %}
+                                                    {{ it.product.name }} × {{ it.quantity }}
+                                                    <br>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </td>
+                                        <td>${{ o.total }}</td>
+                                        <td>
+                                            <span class="badge text-bg-{% if o.status == 'paid' %}info{% elif o.status == 'shipped' %}primary{% elif o.status == 'completed' %}success{% elif o.status == 'cancelled' %}secondary{% else %}light{% endif %}">
+                                                {{ o.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            {% if o.status == 'paid' %}
+                                                <form method="post" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="section" value="order_mark_shipped">
+                                                    <input type="hidden" name="order_id" value="{{ o.id }}">
+                                                    <button class="btn btn-sm btn-outline-primary">Mark shipped</button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-muted">No orders yet.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+{% block extra_js %}
+    {{ block.super }}
+    <script src="{% static 'stores/js/admin.js' %}"></script>
+{% endblock extra_js %}

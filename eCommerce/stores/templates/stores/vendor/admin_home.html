@@ -1,0 +1,89 @@
+{% extends "stores/base.html" %}
+{# Vendor dashboard index: list of vendor's stores with quick actions #}
+{% block title %}
+  Your Stores
+{% endblock title %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="mb-0">Your Stores</h4>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" href="{% url 'stores:vendor_create_store' %}">
+        <i class="bi bi-plus-circle"></i> New store
+      </a>
+      <a class="btn btn-secondary"
+         href="{% url 'stores:vendor_x_settings' %}">
+        <i class="bi bi-twitter"></i> X (Twitter) Settings
+      </a>
+    </div>
+  </div>
+  {% if stores %}
+    <div class="row g-4">
+      {% for s in stores %}
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="card h-100 shadow-sm border-0"
+               style="--card-head-bg: {{ s.theme.nav_bg|default:'var(--nav-bg) ' }};
+                      --card-head-text: {{ s.theme.nav_text|default:'var(--nav-text) ' }};
+                      border-radius: 1px">
+            {# Header strip (logo + name + kebab) #}
+            <div class="store-card-head justify-content-between">
+              <div class="store-card-logo">
+                {% if s.logo %}
+                  <img src="{{ s.logo.url }}" alt="{{ s.name }} logo">
+                  {% if s.theme.show_name_in_navbar %}<span class="ms-2 text-truncate">{{ s.name }}</span>{% endif %}
+                {% else %}
+                  <span class="title-text">{{ s.name }}</span>
+                {% endif %}
+              </div>
+              <div class="dropdown ms-2">
+                <button class="btn btn-sm btn-light-subtle text-body border-0 rounded-1 px-2 py-1"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Store actions">⋮</button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item text-danger"
+                       href="{% url 'stores:vendor_remove_store' s.slug %}">Remove store</a>
+                  </li>
+                  {# Toggle active/inactive #}
+                  <li>
+                    <form method="post" action="{% url 'stores:vendor_store_admin' s.slug %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="section" value="store_status">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      {% if s.is_active %}
+                        <input type="hidden" name="active" value="0">
+                        <button class="dropdown-item text-warning">Deactivate store</button>
+                      {% else %}
+                        <input type="hidden" name="active" value="1">
+                        <button class="dropdown-item text-success">Reactivate store</button>
+                      {% endif %}
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="d-flex">
+                <h3 class="h6 mb-0 text-truncate flex-grow-1" title="{{ s.name }}">{{ s.name }}</h3>
+                {% if not s.is_active %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis align-middle">Inactive</span>
+                {% endif %}
+              </div>
+              <div class="text-muted small mb-2">{{ s.products.count }} {{ s.products.count|pluralize:"product,products" }}</div>
+              <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-primary btn-sm"
+                   href="{% url 'stores:vendor_store_admin' s.slug %}">Open dashboard</a>
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="{% url 'stores:store_front' s.slug %}"
+                   target="_blank">View store</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">No stores yet.</div>
+  {% endif %}
+{% endblock content %}

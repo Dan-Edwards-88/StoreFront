@@ -1,0 +1,211 @@
+{% extends "stores/base.html" %}
+{% load static %}
+{% block content %}
+    <div class="container py-4">
+        <h4 class="mb-3">X (Twitter) Settings</h4>
+        <!-- Status -->
+        <div class="card mb-3">
+            <div class="card-body d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    Status:
+                    {% if connected %}
+                        <span class="badge text-bg-success">Connected</span>
+                        {% if handle %}<span class="ms-2">@{{ handle }}</span>{% endif %}
+                        {% if connected_at %}
+                            <small class="text-muted ms-2">since <time datetime="{{ connected_at|date:'c' }}" data-local-time></time></small>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge text-bg-secondary">Not connected</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-2">
+                    {% if not connected %}
+                        <!-- Connect submits the SETTINGS form (toggles only) -->
+                        <button type="submit"
+                                class="btn btn-primary"
+                                name="action"
+                                value="start_connect"
+                                form="x-settings-form">Connect</button>
+                    {% else %}
+                        <form method="post" class="m-0 p-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="disconnect">
+                            <button class="btn btn-sm btn-danger">Disconnect</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if not connected %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">Connect your X (Twitter) account</h5>
+                    {% if auth_url %}
+                        <ol class="mb-3">
+                            <li class="mb-2">
+                                <a class="btn btn-primary" target="_blank" href="{{ auth_url }}">Open authorization page</a>
+                                <small class="text-muted d-block mt-2">Authorize in X, then paste the PIN.</small>
+                            </li>
+                            <li>
+                                <form method="post" class="row g-2 align-items-end">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="verify_pin">
+                                    <div class="col-12 col-md-6">
+                                        <div class="form-floating">
+                                            {{ pin_form.pin }}
+                                            <label for="{{ pin_form.pin.id_for_label }}">PIN</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button class="btn btn-success">Verify PIN</button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button formaction=""
+                                                name="action"
+                                                value="cancel_connect"
+                                                class="btn btn-outline-secondary">Cancel</button>
+                                    </div>
+                                </form>
+                            </li>
+                        </ol>
+                    {% else %}
+                        <p class="text-muted mb-0">
+                            Click <strong>Connect</strong> to start authorization. If you use your own API app, save your credentials below first.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        <!-- SETTINGS (toggles only) -->
+        <form method="post"
+              class="card mb-3"
+              id="x-settings-form"
+              autocomplete="off"
+              novalidate>
+            <div class="card-body">
+                {% csrf_token %}
+                <div class="mb-3 form-check form-switch">
+                    {{ form.x_enabled }} {{ form.x_enabled.label_tag }}
+                    {% for e in form.x_enabled.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    <div class="form-text">Enable X (Twitter) integration for your stores.</div>
+                </div>
+                <div id="integration-body" style="display:none;">
+                    <div class="mb-3 form-check form-switch">
+                        {{ form.post_new_store }} {{ form.post_new_store.label_tag }}
+                        {% for e in form.post_new_store.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        <div class="form-text">Automatically post when you create a new store.</div>
+                    </div>
+                    <div class="mb-3 form-check form-switch">
+                        {{ form.post_new_product }} {{ form.post_new_product.label_tag }}
+                        {% for e in form.post_new_product.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        <div class="form-text">Automatically post when you add a new product.</div>
+                    </div>
+                    <hr class="my-3">
+                    <div class="mb-3 form-check form-switch">
+                        {{ form.x_use_vendor_app }} {{ form.x_use_vendor_app.label_tag }}
+                        {% for e in form.x_use_vendor_app.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        <div class="form-text">Use your own X (Twitter) API credentials.</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-outline-secondary btn-sm"
+                            type="submit"
+                            name="action"
+                            value="save_settings">Save settings</button>
+                    {% if not connected %}
+                        <button class="btn btn-success btn-sm"
+                                type="submit"
+                                name="action"
+                                value="start_connect">Save & Connect</button>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+        <!-- CREDENTIALS (own app), separate form -->
+        <div id="vendor-app-region" style="display:none;">
+            {% if has_vendor_credentials %}
+                <div class="card">
+                    <div class="card-body">
+                        <div class="alert alert-info d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Credentials saved.</strong>
+                                <span class="d-block small text-muted">Your consumer key/secret are stored securely.</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm"
+                                        id="btn-show-update-creds">Update credentials</button>
+                                <form method="post" class="m-0 p-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete_credentials">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete credentials</button>
+                                </form>
+                            </div>
+                        </div>
+                        <!-- Hidden until "Update credentials" clicked -->
+                        <form method="post"
+                              id="x-credentials-form"
+                              class="row g-3"
+                              style="display:none"
+                              autocomplete="off"
+                              novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_credentials">
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    {{ creds_form.x_consumer_key }}
+                                    <label for="{{ creds_form.x_consumer_key.id_for_label }}">Consumer Key</label>
+                                </div>
+                                {% for e in creds_form.x_consumer_key.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    {{ creds_form.x_consumer_secret }}
+                                    <label for="{{ creds_form.x_consumer_secret.id_for_label }}">Consumer Secret</label>
+                                </div>
+                                {% for e in creds_form.x_consumer_secret.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button class="btn btn-success btn-sm">Save credentials</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Your API credentials</h5>
+                        <form method="post"
+                              id="x-credentials-form"
+                              class="row g-3"
+                              autocomplete="off"
+                              novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_credentials">
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    {{ creds_form.x_consumer_key }}
+                                    <label for="{{ creds_form.x_consumer_key.id_for_label }}">Consumer Key</label>
+                                </div>
+                                {% for e in creds_form.x_consumer_key.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="form-floating">
+                                    {{ creds_form.x_consumer_secret }}
+                                    <label for="{{ creds_form.x_consumer_secret.id_for_label }}">Consumer Secret</label>
+                                </div>
+                                {% for e in creds_form.x_consumer_secret.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12 d-flex justify-content-end">
+                                <button class="btn btn-success btn-sm">Save credentials</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}
+{% block extra_js %}
+    <script src="{% static 'stores/js/admin.js' %}"></script>
+{% endblock extra_js %}

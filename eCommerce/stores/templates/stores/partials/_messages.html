@@ -1,0 +1,12 @@
+{# Renders Django contrib messages with contextual icon + style #}
+{% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'secondary' }} d-flex align-items-center gap-2"
+           role="alert">
+        <i class="bi {% if 'success' in message.tags %}bi-check-circle{% elif 'warning' in message.tags %}bi-exclamation-triangle{% elif 'error' in message.tags %}bi-x-circle{% else %}bi-info-circle{% endif %}"></i>
+        <div>{{ message }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

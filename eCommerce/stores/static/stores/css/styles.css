@@ -1,0 +1,901 @@
+/* ==========================================================================
+   INDEX
+   1. Theme Variables
+   2. Base / Typography
+   3. Utilities
+   4. Navigation & Buttons
+   5. Forms
+   6. Components: Cards / Products / Featured / Banner
+   7. Product Gallery (merged admin + public)
+   8. Dropzones & Previews (merged, deduped)
+   9. Asset Header (Logo/Banner Preview)
+   10. Theme Preview (Admin)
+   11. Rating Stars
+   ==========================================================================
+*/
+
+/* 1. Theme Variables ------------------------------------------------------ */
+:root {
+  --bg: #f3f3f3;
+  --surface: #d2d2d2;
+  --text: #111827;
+  --muted: #6b7280;
+  --brand: #2563eb;
+  --brand-2: #1e40af;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --radius: 5px;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  --container-max: 1140px;
+  --font-body: Inter;
+  --font-heading: Inter;
+  --nav-bg: #d2d2d2;
+  --nav-text: #111111;
+}
+
+/* 2. Base / Typography ---------------------------------------------------- */
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text) !important;
+  font-family: var(--font-body), system-ui, -apple-system, Segoe UI, Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+h1,
+h2,
+h3,
+.display-6,
+.display-5 {
+  font-family: var(--font-heading), var(--font-body), sans-serif;
+}
+.container {
+  max-width: var(--container-max);
+}
+.text-muted {
+  color: var(--muted) !important;
+}
+
+/* 3. Utilities ------------------------------------------------------------ */
+.clamp-2-lines,
+.clamp-3-lines {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamp-2-lines {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.clamp-3-lines {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.bg-surface {
+  background: var(--surface) !important;
+}
+.text-brand {
+  color: var(--brand) !important;
+}
+.border-radius {
+  border-radius: var(--radius) !important;
+}
+.shadow-theme {
+  box-shadow: var(--shadow) !important;
+}
+.price {
+  color: var(--brand);
+}
+
+/* 4. Navigation & Buttons ------------------------------------------------- */
+a {
+  color: var(--brand);
+}
+a:hover,
+a:focus {
+  color: var(--brand-2);
+}
+
+.navbar.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+.navbar {
+  background: var(--nav-bg, #fff) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.navbar .nav-link,
+.navbar .nav-item,
+.navbar .navbar-brand,
+.navbar .navbar-brand span {
+  color: var(--nav-text, #111827) !important;
+}
+.navbar-brand {
+  letter-spacing: 0.3px;
+}
+.brand-logo {
+  max-height: 35px;
+  width: auto;
+  display: block;
+}
+
+.nav-link {
+  color: var(--text, #111827) !important;
+}
+.nav-link:hover,
+.nav-link:focus {
+  color: color-mix(in srgb, var(--nav-text, #111827) 60%, #000) !important;
+}
+
+/* Toggler */
+.navbar .navbar-toggler {
+  border-color: color-mix(in srgb, var(--nav-text, #111827), transparent 70%);
+}
+.navbar .navbar-toggler-icon {
+  background: none;
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.navbar .navbar-toggler-icon::before,
+.navbar .navbar-toggler-icon::after,
+.navbar .navbar-toggler-icon span {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--nav-text, #111827);
+}
+.navbar .navbar-toggler-icon::before {
+  top: 0.35rem;
+}
+.navbar .navbar-toggler-icon::after {
+  bottom: 0.35rem;
+}
+.navbar .navbar-toggler-icon span {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-2);
+  --bs-btn-hover-border-color: var(--brand-2);
+  --bs-btn-active-bg: var(--brand-2);
+  --bs-btn-active-border-color: var(--brand-2);
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+.btn-link {
+  color: var(--brand);
+}
+.btn-link:hover,
+.btn-link:focus {
+  color: var(--brand-2);
+}
+.badge.text-bg-primary {
+  background-color: var(--brand) !important;
+}
+
+/* 5. Forms ---------------------------------------------------------------- */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--brand) 25%, transparent);
+}
+.form-check-input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+.form-control,
+.form-control-color,
+.form-select,
+.form-floating > .form-control,
+.form-floating > .form-select,
+textarea.form-control {
+  border-radius: var(--radius);
+}
+.form-label,
+.form-control,
+.form-select {
+  font-size: 0.875rem;
+}
+
+/* 6. Components: Cards / Products / Featured / Banner --------------------- */
+.card,
+.product-card,
+.modal-content,
+.dropdown-menu,
+.alert {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.card > .list-group-flush > .list-group-item:last-child {
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
+  border-bottom: 0;
+}
+.card > .card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.product-card {
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+.product-thumb {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+.product-thumb img {
+  padding: 1rem;
+  object-fit: contain;
+  max-height: 100%;
+}
+.product-img {
+  object-fit: contain;
+}
+.img-thumbnail {
+  width: auto;
+  height: 72px;
+}
+
+/* Featured store */
+.featured-store-card {
+  border-radius: var(--radius);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.featured-store-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  border-color: color-mix(in srgb, var(--brand) 20%, rgba(0, 0, 0, 0.06));
+}
+.featured-thumb {
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--featured-head-bg, var(--nav-bg));
+  color: var(--featured-head-text, var(--nav-text));
+  font-weight: 600;
+  align-items: center;
+  text-align: center;
+}
+.featured-thumb .img-max {
+  max-height: 38px;
+  object-fit: contain;
+  width: auto;
+  height: auto;
+}
+
+/* Banner & Accent */
+.accent-band {
+  background: radial-gradient(
+      90% 140% at 0% 0%,
+      color-mix(in srgb, var(--brand) 18%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 140% at 100% -10%,
+      color-mix(in srgb, var(--brand-2) 18%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+  border-radius: 1rem;
+}
+.banner {
+  background: var(--surface);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: calc(var(--radius) * 1.5);
+  overflow: hidden;
+  width: 100%;
+  padding: 2rem;
+}
+.banner.has-image {
+  aspect-ratio: var(--banner-ar, 3 / 1);
+  min-height: 0;
+  padding: 0;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: var(--surface);
+  background-clip: padding-box;
+  border: none;
+  display: grid;
+  align-items: center;
+}
+.banner.has-image > * {
+  margin: 0;
+  padding: 1.25rem;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* 7. Product Gallery ------------------------------------------------------ */
+/* Public product page: .pg-stage contains .pg-item each with a hidden radio (inside) + img.
+  Admin manage mode: structure is .pg-wrap > input[type=radio] + label.pg-item (absolute) so we
+  can use sibling selector for state styles. Radios are visually hidden but remain keyboard-focusable.
+  :has() is used for showing the active stage image; a JS fallback adds a class when unsupported. */
+.product-gallery {
+  width: 100%;
+}
+.product-gallery .pg-stage {
+  position: relative;
+  min-height: 220px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.product-gallery .pg-item {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.product-gallery.manage .pg-stage {
+  min-height: 260px;
+}
+.product-gallery.manage .pg-wrap {
+  /* Remove positioning so absolute .pg-item is relative to .pg-stage, not wrapper */
+  position: static;
+  width: 100%;
+}
+.product-gallery.manage .pg-item {
+  /* Use absolute flex layout so image centers within stage */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: none; /* only checked becomes flex */
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: #fff;
+}
+.product-gallery.manage .pg-item.is-current-primary .primary-indicator {
+  display: inline-flex;
+}
+.product-gallery.manage .primary-indicator {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25em 0.6em;
+  border-radius: 0.5em;
+  display: none;
+}
+.product-gallery.manage .pg-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: rgba(241, 63, 63, 0.178);
+  color: #fff;
+  border: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius);
+  line-height: 1;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 2;
+}
+.product-gallery.manage .pg-delete-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: rgba(241, 63, 63, 0.85);
+  color: #fff;
+  border: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  z-index: 3;
+}
+.product-gallery.manage .pg-delete-btn:hover {
+  background: rgba(241, 63, 63, 1);
+}
+.product-gallery.manage .pg-delete:hover {
+  background: rgba(241, 63, 63, 0.75);
+}
+.product-gallery.manage
+  input[type="radio"]:checked
+  + label.pg-item:not([data-initial-primary="1"])
+  .primary-indicator {
+  background: var(--brand-2);
+  display: inline-flex; /* text set via JS */
+}
+/* Hide pseudo label badges inside manage mode (we use real .primary-indicator elements) */
+.product-gallery.manage input[type="radio"] + label.pg-item::after,
+.product-gallery.manage input[type="radio"]:checked + label.pg-item::after {
+  display: none !important;
+  content: none !important;
+}
+/* Hide radios regardless of position (pg-wrap sibling pattern) */
+/* Visually hide radios (accessible) for both public + admin variants */
+.product-gallery.manage .pg-wrap > input[type="radio"],
+.product-gallery input[type="radio"][name="primary_image"],
+.product-gallery .pg-item > input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.product-gallery .pg-item:has(> input:checked) {
+  display: flex;
+}
+/* Checked radio (admin manage mode only: radio followed by label) */
+.product-gallery input[type="radio"]:checked + label.pg-item {
+  display: flex;
+  box-shadow: 0 0 0 4px var(--brand);
+}
+
+/* Hide delete buttons for non-selected images (legacy safety rule; retained for JS dynamic nodes) */
+.product-gallery.manage .pg-wrap:not(:has(> input:checked)) .pg-delete-btn {
+  display: none;
+}
+.product-gallery input[type="radio"] + label.pg-item::after {
+  content: "Make Primary";
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--muted);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.2em 0.6em;
+  border-radius: 0.5em;
+  z-index: 2;
+  pointer-events: none;
+}
+.product-gallery input[type="radio"]:checked + label.pg-item::after {
+  content: "Primary";
+  background: var(--brand);
+}
+.product-gallery .pg-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius);
+}
+.product-gallery .pg-thumbs {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.product-gallery .pg-thumb {
+  cursor: pointer;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 2px;
+  background: #fff;
+  transition: box-shadow 0.15s;
+}
+.product-gallery .pg-thumb img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+.product-gallery .badge-primary {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  font-size: 0.8rem;
+  padding: 0.2em 0.6em;
+  border-radius: 0.5em;
+  background: var(--brand);
+  color: #fff;
+  display: none;
+}
+.product-gallery input[type="radio"]:checked + label.pg-item .badge-primary {
+  display: inline-block;
+}
+
+/* 8. Dropzones & Previews ------------------------------------------------- */
+.dropzone {
+  border: 2px dashed rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  background: rgb(252, 251, 238);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  cursor: crosshair;
+}
+.dropzone.dragover {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+}
+.dz-hint {
+  color: var(--muted);
+}
+
+/* Base thumb style (applies in both list + grid contexts) */
+.dz-thumb {
+  position: relative;
+  margin: 0;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, 0.12));
+  border-radius: var(--bs-border-radius, 0.375rem);
+  overflow: hidden;
+  background: #fff;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dz-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.dz-thumb.is-primary {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+}
+.dz-thumb .dz-star {
+  position: absolute;
+  top: 2rem;
+  right: 0.25rem;
+  width: 1.55rem;
+  height: 1.55rem;
+  line-height: 1.55rem;
+  text-align: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  z-index: 2;
+}
+.dz-thumb.is-primary .dz-star {
+  background: var(--brand);
+}
+.dz-thumb .dz-remove {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  z-index: 2;
+}
+.dz-thumb .dz-meta {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.4rem 0.35rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--muted, #6b7280);
+}
+.dz-thumb .dz-badge {
+  position: absolute;
+  left: 0.35rem;
+  top: 0.35rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.35rem;
+}
+
+/* List style */
+/* Base container for previews (grid by default). Use .list-mode or .as-header for variants. */
+.dz-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+@media (min-width: 576px) {
+  .dz-previews {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  }
+}
+.dz-previews .dz-thumb {
+  aspect-ratio: 1/1;
+}
+/* List (horizontal/media-object) variant */
+.dz-previews.list-mode {
+  display: block;
+}
+.dz-previews.list-mode .dz-thumb {
+  flex-direction: row;
+  max-height: fit-content;
+  aspect-ratio: auto;
+}
+/* Header strip variant shows only the last (most recent) */
+.dz-previews.as-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+.dz-previews.as-header .dz-thumb {
+  display: none;
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+  width: auto;
+  aspect-ratio: auto;
+  background: transparent;
+  outline: none !important;
+}
+.dz-previews.as-header .dz-thumb:last-child {
+  display: inline-flex;
+}
+.dz-previews.as-header .dz-star,
+.dz-previews.as-header .dz-badge,
+.dz-previews.as-header .dz-remove,
+.dz-previews.as-header .dz-meta {
+  display: none !important;
+}
+
+/* 9. Asset Header (Logo/Banner Preview) ---------------------------------- */
+.asset-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.5rem;
+  background: var(--nav-bg, #fff);
+  color: var(--nav-text, #111827);
+  min-height: 48px;
+  overflow: hidden;
+  justify-content: center;
+}
+.asset-header .asset-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-header.as-logo {
+  border-radius: 0.5rem;
+}
+.asset-header.as-banner.has-image {
+  background-image: var(--banner-url);
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  border: none;
+}
+.asset-header.as-banner .asset-title {
+  color: inherit;
+}
+
+/* 10. Theme Preview (Admin) ---------------------------------------------- */
+.store-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--card-head-bg, var(--nav-bg));
+  color: var(--card-head-text, var(--nav-text));
+}
+.store-card-logo {
+  max-width: 80%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: left;
+}
+.store-card-logo .title-text {
+  font-weight: 600;
+  opacity: 0.9;
+}
+.store-card-head .dropdown-menu {
+  border-radius: 1px;
+}
+.btn-light-subtle {
+  background: color-mix(in srgb, var(--card-head-text, #111), transparent 85%);
+}
+.settings-tabs .nav-link {
+  border-radius: var(--radius);
+}
+.settings-tabs .nav-link.active {
+  background: color-mix(in srgb, var(--brand) 12%, #fff);
+  color: color-mix(in srgb, var(--brand) 90%, #000);
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, rgba(0, 0, 0, 0.08));
+}
+.preview-sticky {
+  position: sticky;
+  top: 1.25rem;
+}
+.theme-form .form-section + .form-section {
+  margin-top: 1.25rem;
+}
+.theme-form .section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+  padding-bottom: 0.35rem;
+}
+.theme-form .section-head h6 {
+  margin: 0;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--text) 88%, #000);
+}
+.theme-form .section-head .help {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.theme-form input[type="color"] {
+  width: 100%;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.theme-preview {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  background: var(--bg, #fff);
+}
+.theme-preview-header {
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--nav-bg, #fff);
+  color: var(--nav-text, #111827);
+}
+.theme-preview-body {
+  padding: 1.25rem;
+  background: var(--bg, #f8f9fb);
+}
+.preview-product {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.preview-thumb {
+  background: var(--surface, #f8f9fb);
+  height: 140px;
+}
+.preview-price {
+  color: var(--brand, #2563eb);
+  font-weight: 600;
+}
+
+/* Preview navbar variants */
+.nav-variant-dark {
+  background: #111827 !important;
+  color: #fff !important;
+}
+.nav-variant-glass {
+  backdrop-filter: saturate(150%) blur(8px);
+  background: rgba(255, 255, 255, 0.6) !important;
+}
+.nav-variant-colored {
+  background: var(--brand) !important;
+  color: #fff !important;
+}
+.nav-variant-colored .nav-link,
+.nav-variant-dark .nav-link {
+  color: inherit !important;
+}
+
+/* Header layout preview tweaks */
+.theme-preview-header.style-center .preview-brand {
+  margin-left: auto;
+  margin-right: auto;
+}
+.theme-preview-header.style-left {
+  justify-content: space-between;
+}
+.theme-preview-header.style-split {
+  justify-content: space-between;
+}
+.theme-preview-header.is-sticky {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.theme-preview-header .btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: inherit;
+}
+
+/* 11. Rating Stars -------------------------------------------------------- */
+/* Uses reverse flex order so hovering leftwards fills stars progressively. Radios are hidden
+  and labels display styled stars; :focus-visible on the input highlights via hover rule. */
+.rating {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.15rem;
+}
+.rating > input {
+  display: none;
+}
+.rating > label {
+  cursor: pointer;
+  width: 2em;
+  height: 2em;
+  line-height: 2em;
+  text-align: center;
+  -webkit-text-stroke: 1px #ffc107;
+}
+.rating > label::before {
+  content: "★";
+  font-size: 2rem;
+  color: #ffffff;
+}
+.rating > label:hover::before,
+.rating > label:hover ~ label::before,
+.rating > input:focus-visible + label::before {
+  color: #ffc107;
+}
+.rating > input:checked ~ label::before {
+  color: #ffc107;
+}
